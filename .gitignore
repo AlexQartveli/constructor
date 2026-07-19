@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+.pytest_cache/
+generations/
+last_generation.json
+preview_report.json
+*_test.json
+last_test.json
+test_response.json
+audit_latest.json
+http_test.json
+final_test.json

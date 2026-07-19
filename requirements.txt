@@ -1,0 +1,8 @@
+# Direct dependencies (pinned for Streamlit + Starlette compatibility on Windows)
+fastapi==0.115.2
+uvicorn==0.51.0
+httpx==0.28.1
+pydantic==2.13.4
+requests==2.34.2
+streamlit==1.35.0
+starlette==0.37.2

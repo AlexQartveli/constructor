@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cream: '#FAF8F5',
+              graphite: '#2A2A2A',
+              sand: '#D4B896',
+              gold: '#C9A962',
+              warm: '#F5F0E8',
+            },
+            fontFamily: {
+              display: ['Playfair Display', 'Georgia', 'serif'],
+              body: ['Noto Sans Georgian', 'sans-serif'],
+            },
+            maxWidth: { content: '1360px' },
+          }
+        }
+      }
+    </script>
+    <style>
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; font-size: 16px; }
+      @media (min-width: 1280px) { html { font-size: 17px; } }
+      @media (min-width: 1536px) { html { font-size: 18px; } }
+      @media (min-width: 1920px) { html { font-size: 18.5px; } }
+      body { font-family: 'Noto Sans Georgian', sans-serif; background: #FAF8F5; color: #2A2A2A; }
+      .font-display { font-family: 'Playfair Display', Georgia, serif; }
+      .img-wrap { position: relative; overflow: hidden; background: #F5F0E8; }
+      .img-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      :root { --nav-h: 5.75rem; }
+      #rooms, #advantages, #gallery, #services, #reviews, #contact {
+        scroll-margin-top: var(--nav-h);
+      }
+      .booking-modal-panel { max-height: 90dvh; display: flex; flex-direction: column; }
+      .booking-modal-body { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
+      .booking-modal-footer {
+        flex-shrink: 0;
+        border-top: 1px solid rgba(212, 184, 150, 0.35);
+        background: #fff;
+      }
+      .section-pad { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+      @media (min-width: 768px) { .section-pad { padding-top: 5rem; padding-bottom: 5rem; } }
+      #site-nav.scrolled { background: rgba(250,248,245,0.95); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(42,42,42,0.08); }
+      #site-nav.scrolled .nav-link { color: #2A2A2A; }
+      #site-nav.scrolled .nav-logo { color: #2A2A2A; }
+      .cal-day { min-height: 2.75rem; font-size: 0.85rem; }
+      .cal-day.past {
+        pointer-events: none;
+        opacity: 0.72;
+        background: #ebe4d9;
+        color: #5c5c5c;
+        border-color: #d4c9b8;
+      }
+      .cal-day.reserved { pointer-events: none; opacity: 0.55; }
+      .cal-day.selectable { cursor: pointer; }
+      .cal-day.in-range { background: #F5F0E8; }
+      .cal-day.check-in, .cal-day.check-out { background: #C9A962; color: #fff; }
+      .modal { display: none; }
+      .modal.open { display: flex; }
+      .payment-panel { display: none; }
+      .payment-panel.active { display: block; }
+      .tab-btn.active { border-color: #C9A962; background: #F5F0E8; color: #2A2A2A; }
+      .btn-disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+      @media print {
+        body * { visibility: hidden; }
+        #invoice-print, #invoice-print * { visibility: visible; }
+        #invoice-print { position: absolute; left: 0; top: 0; width: 100%; }
+      }
+    </style>
+    </head>
+<body>
+  
+    <nav id="site-nav" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 text-white">
+      <div class="max-w-content mx-auto px-4 sm:px-5 lg:px-10 h-18 flex items-center justify-between gap-2 py-4 md:py-5">
+        <a href="#" class="nav-logo flex items-center gap-2 min-w-0 text-white font-display font-semibold tracking-wide">
+          <span class="shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-7 h-7"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
+          <span class="md:hidden whitespace-nowrap text-base leading-tight">Batumi Azure</span>
+          <span class="hidden md:inline text-2xl">Batumi Azure Hotel</span>
+        </a>
+        <div class="hidden md:flex items-center gap-10 text-base font-medium">
+          <a href="#rooms" class="nav-link hover:text-gold transition-colors">ნომრები</a>
+          <a href="#gallery" class="nav-link hover:text-gold transition-colors">გალერეა</a>
+          <a href="#services" class="nav-link hover:text-gold transition-colors">სერვისები</a>
+          <a href="#contact" class="nav-link hover:text-gold transition-colors">კონტაქტი</a>
+        </div>
+        <button type="button" id="nav-book-btn"
+          class="shrink-0 bg-gold hover:bg-[#b8934f] text-white text-sm md:text-base font-semibold px-4 md:px-6 py-2.5 md:py-3 rounded-full transition-colors shadow-lg">
+          დაჯავშნა
+        </button>
+      </div>
+    </nav>
+    
+  
+    <section id="hero" class="relative min-h-screen flex items-end">
+      <div class="absolute inset-0 img-wrap">
+        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&amp;q=85&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="Batumi Azure Hotel" class="w-full h-full object-cover scale-105" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{this.style.display='none';}">
+        <div class="absolute inset-0 bg-gradient-to-t from-graphite/90 via-graphite/50 to-graphite/30"></div>
+      </div>
+      <div class="relative z-10 w-full max-w-content mx-auto px-5 lg:px-10 pb-16 pt-32">
+        <p class="text-gold text-sm uppercase tracking-[0.25em] mb-4 font-medium">ბუტიკ · ბათუმი · საქართველო</p>
+        <h1 class="font-display text-4xl md:text-6xl lg:text-7xl text-white font-semibold leading-tight max-w-3xl mb-5">
+          Batumi Azure Hotel
+        </h1>
+        <p class="text-white/85 text-lg md:text-xl lg:text-2xl max-w-2xl mb-10 leading-relaxed">ბუტიკ სასტუმრო ზღვის სანაპიროზე — უნიკალური კომფორტი, იმერიული სერვისი და პანორამული ხედი.</p>
+
+        <div class="bg-white/95 backdrop-blur rounded-2xl shadow-2xl p-4 md:p-5 max-w-4xl">
+        <div class="grid md:grid-cols-4 gap-3 items-end">
+        <div class="md:col-span-1"><label class="text-xs text-graphite/60 uppercase tracking-wide mb-1 block">შესვლა</label><button type="button" id="hero-checkin" class="w-full flex items-center gap-2 border border-sand/40 rounded-xl px-4 py-3.5 text-base text-graphite hover:border-gold transition-colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="hero-checkin-label">აირჩიეთ თარიღი</span></button></div>
+        <div class="md:col-span-1"><label class="text-xs text-graphite/60 uppercase tracking-wide mb-1 block">გასვლა</label><button type="button" id="hero-checkout" class="w-full flex items-center gap-2 border border-sand/40 rounded-xl px-4 py-3.5 text-base text-graphite hover:border-gold transition-colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="hero-checkout-label">აირჩიეთ თარიღი</span></button></div>
+        <div class="md:col-span-1"><label class="text-xs text-graphite/60 uppercase tracking-wide mb-1 block">სტუმრები</label><select id="hero-guests" class="w-full border border-sand/40 rounded-xl px-4 py-3.5 text-base text-graphite bg-white"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+        <div class="md:col-span-1"><button type="button" id="hero-search-btn" class="w-full bg-graphite hover:bg-black text-white font-semibold rounded-xl px-4 py-4 text-base transition-colors flex items-center justify-center gap-2">დაჯავშნა<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button></div>
+        </div></div>
+      </div>
+    </section>
+    
+  
+    <section id="rooms" class="section-pad bg-cream">
+      <div class="max-w-content mx-auto px-5 lg:px-10">
+        <div class="text-center mb-12">
+          <p class="text-gold text-sm uppercase tracking-[0.2em] mb-3">განთავსება</p>
+          <h2 class="font-display text-3xl md:text-5xl font-semibold text-graphite">ნომრები და პრემიუმ სივრცეები</h2>
+          <p class="text-graphite/65 mt-4 max-w-2xl mx-auto text-base md:text-lg">ყველა ნომერი აღჭურვილია პრემიუმ საწოლებით, ბუთიკ აქსესუარებით და პანორამული ხედებით.</p>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <article class="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
+          <div class="img-wrap h-56 md:h-64">
+            <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="სტანდარტული ნომერი" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{this.style.display='none';}">
+          </div>
+          <div class="p-6 md:p-7">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-display text-xl md:text-2xl font-semibold text-graphite">სტანდარტული ნომერი</h3>
+              <p class="text-gold font-semibold whitespace-nowrap text-lg">150 ₾ / ღამე</p>
+            </div>
+            <p class="text-sm text-graphite/60 mb-3 flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>2 სტუმარი</p>
+            <p class="text-graphite/75 text-sm leading-relaxed mb-4">ელეგანტური ოთახი ქალაქის ხედით, დიდი საწოლი და პრემიუმ საყოფაცხოვრებო.</p>
+            <div class="flex flex-wrap gap-2 mb-6"><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">32 მ²</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">2 სტუმარი</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">Wi‑Fi</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">კონდიციონერი</span></div>
+            <button type="button" data-room-id="standard-room" data-room-name="სტანდარტული ნომერი" data-room-price="150"
+              class="room-book-btn w-full border-2 border-graphite text-graphite hover:bg-graphite hover:text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+              დაჯავშნა <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </article>
+        
+        <article class="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
+          <div class="img-wrap h-56 md:h-64">
+            <img src="https://images.unsplash.com/photo-1618773928121-c647b9a69926?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="დელუქს ნომერი" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{this.style.display='none';}">
+          </div>
+          <div class="p-6 md:p-7">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-display text-xl md:text-2xl font-semibold text-graphite">დელუქს ნომერი</h3>
+              <p class="text-gold font-semibold whitespace-nowrap text-lg">200 ₾ / ღამე</p>
+            </div>
+            <p class="text-sm text-graphite/60 mb-3 flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>4 სტუმარი</p>
+            <p class="text-graphite/75 text-sm leading-relaxed mb-4">ფართო ნომერი ზღვის პანორამული ხედით, საუზმის ზონა და დიზაინერული აბაზანა.</p>
+            <div class="flex flex-wrap gap-2 mb-6"><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">45 მ²</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">3 სტუმარი</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">ზღვის ხედი</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">მინი‑ბარი</span></div>
+            <button type="button" data-room-id="deluxe-room" data-room-name="დელუქს ნომერი" data-room-price="200"
+              class="room-book-btn w-full border-2 border-graphite text-graphite hover:bg-graphite hover:text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+              დაჯავშნა <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </article>
+        
+        <article class="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
+          <div class="img-wrap h-56 md:h-64">
+            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="პრეზიდენტული ნომერი" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{this.style.display='none';}">
+          </div>
+          <div class="p-6 md:p-7">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-display text-xl md:text-2xl font-semibold text-graphite">პრეზიდენტული ნომერი</h3>
+              <p class="text-gold font-semibold whitespace-nowrap text-lg">520 ₾ / ღამე</p>
+            </div>
+            <p class="text-sm text-graphite/60 mb-3 flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>4 სტუმარი</p>
+            <p class="text-graphite/75 text-sm leading-relaxed mb-4">VIP სივრცე პრივატ ტერასით, სპა-აბაზანით და პერსონალური კონსიერჟის მომსახურებით.</p>
+            <div class="flex flex-wrap gap-2 mb-6"><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">68 მ²</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">4 სტუმარი</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">ტერასა</span><span class="inline-flex items-center gap-1 text-xs text-graphite/70 bg-warm px-2.5 py-1 rounded-full">სპა-აბაზანა</span></div>
+            <button type="button" data-room-id="presidential-suite" data-room-name="პრეზიდენტული ნომერი" data-room-price="520"
+              class="room-book-btn w-full border-2 border-graphite text-graphite hover:bg-graphite hover:text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+              დაჯავშნა <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </article>
+        </div>
+      </div>
+    </section>
+    
+  
+    <section id="advantages" class="section-pad bg-warm">
+      <div class="max-w-content mx-auto px-5 lg:px-10">
+        <div class="text-center mb-10">
+          <p class="text-gold text-sm uppercase tracking-[0.2em] mb-3">გამოცდილება</p>
+          <h2 class="font-display text-3xl md:text-4xl font-semibold text-graphite">რატომ ჩვენ</h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow border border-sand/20">
+          <div class="w-12 h-12 rounded-xl bg-warm flex items-center justify-center text-gold mb-5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3 class="font-display text-xl font-semibold text-graphite mb-2">ზღვის პანორამა</h3>
+          <p class="text-graphite/70 text-sm leading-relaxed">ყველა ნომერი გათვლილია შავი ზღვის ხედზე — განწყობა, რომელიც დიდხანს გრჩებათ.</p>
+        </div>
+        
+        <div class="bg-white rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow border border-sand/20">
+          <div class="w-12 h-12 rounded-xl bg-warm flex items-center justify-center text-gold mb-5"><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></div>
+          <h3 class="font-display text-xl font-semibold text-graphite mb-2">ონლაინ დაჯავშნა</h3>
+          <p class="text-graphite/70 text-sm leading-relaxed">აირჩიეთ ნომერი და თარიღები რამდენიმე წამში — კალენდარი და iCal სინქრონიზაცია.</p>
+        </div>
+        
+        <div class="bg-white rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow border border-sand/20">
+          <div class="w-12 h-12 rounded-xl bg-warm flex items-center justify-center text-gold mb-5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+          <h3 class="font-display text-xl font-semibold text-graphite mb-2">უსაფრთხო გადახდა</h3>
+          <p class="text-graphite/70 text-sm leading-relaxed">ბანკის ბარათით ან საბანკო გადარიცხვით — ყველა თანხა ლარებში (₾).</p>
+        </div>
+        </div>
+      </div>
+    </section>
+    
+  
+    <section id="gallery" class="section-pad bg-cream">
+      <div class="max-w-content mx-auto px-5 lg:px-10">
+        <div class="text-center mb-10 px-1">
+          <p class="text-gold text-sm uppercase tracking-[0.2em] mb-3">გალერეა</p>
+          <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-semibold text-graphite leading-snug">სასტუმროს ფოტოები</h2>
+        </div>
+        <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-fr">
+        <div class="gallery-tile img-wrap rounded-2xl md:col-span-2 md:row-span-2 min-h-[200px] overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1590490360182-c1d5f236edc3?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="გალერეა 1" class="w-full h-full object-cover min-h-[200px] group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{var t=this.closest('.gallery-tile');if(t){t.remove();if(window.reflowGallery)window.reflowGallery();}}">
+        </div>
+        
+        <div class="gallery-tile img-wrap rounded-2xl  min-h-[200px] overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="გალერეა 2" class="w-full h-full object-cover min-h-[200px] group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{var t=this.closest('.gallery-tile');if(t){t.remove();if(window.reflowGallery)window.reflowGallery();}}">
+        </div>
+        
+        <div class="gallery-tile img-wrap rounded-2xl  min-h-[200px] overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="გალერეა 3" class="w-full h-full object-cover min-h-[200px] group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{var t=this.closest('.gallery-tile');if(t){t.remove();if(window.reflowGallery)window.reflowGallery();}}">
+        </div>
+        
+        <div class="gallery-tile img-wrap rounded-2xl  min-h-[200px] overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1578683010026-dab5fa431921?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="გალერეა 4" class="w-full h-full object-cover min-h-[200px] group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{var t=this.closest('.gallery-tile');if(t){t.remove();if(window.reflowGallery)window.reflowGallery();}}">
+        </div>
+        
+        <div class="gallery-tile img-wrap rounded-2xl  min-h-[200px] overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1445019980597-c71bfba56716?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="გალერეა 5" class="w-full h-full object-cover min-h-[200px] group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{var t=this.closest('.gallery-tile');if(t){t.remove();if(window.reflowGallery)window.reflowGallery();}}">
+        </div>
+        
+        <div class="gallery-tile img-wrap rounded-2xl  min-h-[200px] overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=900&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="გალერეა 6" class="w-full h-full object-cover min-h-[200px] group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{var t=this.closest('.gallery-tile');if(t){t.remove();if(window.reflowGallery)window.reflowGallery();}}">
+        </div>
+        </div>
+      </div>
+    </section>
+    
+  
+    <section id="services" class="section-pad bg-white">
+      <div class="max-w-content mx-auto px-5 lg:px-10">
+        <div class="grid lg:grid-cols-2 gap-10 items-center">
+          <div>
+            <p class="text-gold text-sm uppercase tracking-[0.2em] mb-3">კეთილგანწყობები</p>
+            <h2 class="font-display text-3xl md:text-4xl font-semibold text-graphite mb-5">სერვისები და უზომოებები</h2>
+            <p class="text-graphite/65 leading-relaxed mb-8 text-base">ყველაფერი, რაც სჭირდებათ კომფორტული, ხანგრძლივი დასვენებისთვის — ერთ სივრცეში.</p>
+            <div class="img-wrap rounded-2xl h-64 md:h-80"><img src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1000&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="სერვისები" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{this.style.display='none';}"></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+        <div class="flex gap-5 p-6 rounded-2xl bg-cream border border-sand/25 hover:border-gold/40 transition-colors">
+          <div class="shrink-0 w-14 h-14 rounded-xl bg-graphite text-gold flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><path d="M12 3c-1 2-3 4-3 7a3 3 0 006 0c0-3-2-5-3-7zM12 14v7M8 21h8"/></svg></div>
+          <div>
+            <h3 class="font-display text-lg font-semibold text-graphite mb-1">სპა და ველნესი</h3>
+            <p class="text-sm text-graphite/65 leading-relaxed">სპა, საუნა და რელაქსაციის ზონა ზღვის ხედით</p>
+          </div>
+        </div>
+        
+        <div class="flex gap-5 p-6 rounded-2xl bg-cream border border-sand/25 hover:border-gold/40 transition-colors">
+          <div class="shrink-0 w-14 h-14 rounded-xl bg-graphite text-gold flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg></div>
+          <div>
+            <h3 class="font-display text-lg font-semibold text-graphite mb-1">რესტორანი</h3>
+            <p class="text-sm text-graphite/65 leading-relaxed">ავთენტური ქართული და მედიტერანული სამზარეულო</p>
+          </div>
+        </div>
+        
+        <div class="flex gap-5 p-6 rounded-2xl bg-cream border border-sand/25 hover:border-gold/40 transition-colors">
+          <div class="shrink-0 w-14 h-14 rounded-xl bg-graphite text-gold flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></div>
+          <div>
+            <h3 class="font-display text-lg font-semibold text-graphite mb-1">პანორამული აუზი და ტერასა</h3>
+            <p class="text-sm text-graphite/65 leading-relaxed">პანორამული აუზი და კოკტეილ-ბარი მზის ჩასვლისას</p>
+          </div>
+        </div>
+        
+        <div class="flex gap-5 p-6 rounded-2xl bg-cream border border-sand/25 hover:border-gold/40 transition-colors">
+          <div class="shrink-0 w-14 h-14 rounded-xl bg-graphite text-gold flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><path d="M5 12.55a11 11 0 0114.08 0M8.53 16.11a6 6 0 016.95 0M12 20h.01"/><circle cx="12" cy="12" r="0" fill="currentColor"/></svg></div>
+          <div>
+            <h3 class="font-display text-lg font-semibold text-graphite mb-1">საბიზნეს ლაუნჯი</h3>
+            <p class="text-sm text-graphite/65 leading-relaxed">სწრაფი Wi‑Fi, საკონფერენცო ოთახი და ტრანსფერი</p>
+          </div>
+        </div>
+        </div>
+        </div>
+      </div>
+    </section>
+    
+  
+    <section id="reviews" class="section-pad bg-warm">
+      <div class="max-w-content mx-auto px-5 lg:px-10">
+        <div class="text-center mb-10">
+          <p class="text-gold text-sm uppercase tracking-[0.2em] mb-3">შეფასებები</p>
+          <h2 class="font-display text-3xl md:text-4xl font-semibold text-graphite">სტუმრების შეფასებები</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+        <blockquote class="bg-white rounded-2xl p-7 shadow-sm border border-sand/20">
+          <div class="flex gap-0.5 mb-4"><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></div>
+          <p class="text-graphite/75 text-sm leading-relaxed mb-5">&ldquo;შესანიშნავი სერვისი და ულამაზესი ხედი ზღვაზე. დავბრუნდებით აუცილებლად.&rdquo;</p>
+          <footer class="font-semibold text-graphite text-sm">ნინო კ.</footer>
+        </blockquote>
+        
+        <blockquote class="bg-white rounded-2xl p-7 shadow-sm border border-sand/20">
+          <div class="flex gap-0.5 mb-4"><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></div>
+          <p class="text-graphite/75 text-sm leading-relaxed mb-5">&ldquo;ნომრები იდეალურად სუფთაა, საუზმე გამორჩეულია. დაჯავშნა მარტივი იყო.&rdquo;</p>
+          <footer class="font-semibold text-graphite text-sm">გიორგი მ.</footer>
+        </blockquote>
+        
+        <blockquote class="bg-white rounded-2xl p-7 shadow-sm border border-sand/20">
+          <div class="flex gap-0.5 mb-4"><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gold"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></div>
+          <p class="text-graphite/75 text-sm leading-relaxed mb-5">&ldquo;ბუტიკ ატმოსფერო და პროფესიონალური გუნდი — ჩვენი საუკეთესო არჩევანი.&rdquo;</p>
+          <footer class="font-semibold text-graphite text-sm">ანა ბ.</footer>
+        </blockquote>
+        </div>
+      </div>
+    </section>
+    
+  
+    <section id="contact" class="section-pad bg-cream">
+      <div class="max-w-content mx-auto px-5 lg:px-10">
+        <div class="grid lg:grid-cols-2 gap-10 items-center">
+          <div class="img-wrap rounded-2xl h-72 md:h-96 shadow-lg">
+            <img src="https://images.unsplash.com/photo-1596422846543-e75dd854dfcb?w=1200&amp;q=80&amp;auto=format&amp;fit=crop" data-fallback-src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop" alt="ბათუმი, გორიცხილი გუდარი, დესხინი 20" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&amp;q=85&amp;auto=format&amp;fit=crop';}else{this.style.display='none';}">
+          </div>
+          <div>
+            <p class="text-gold text-sm uppercase tracking-[0.2em] mb-3">მდებარეობა</p>
+            <h2 class="font-display text-3xl md:text-4xl font-semibold text-graphite mb-4">კონტაქტი</h2>
+            <p class="text-graphite/65 mb-8 leading-relaxed">დაგვიკავშირდით დაჯავშნის, კორპორატიული შეთავაზების ან VIP მომსახურებისთვის.</p>
+            <ul class="space-y-5">
+              <li class="flex items-start gap-4">
+                <span class="w-10 h-10 rounded-full bg-warm flex items-center justify-center text-gold shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><path d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+                <div><p class="text-xs text-graphite/50 uppercase tracking-wide mb-0.5">მისამართი</p><p class="font-medium">ბათუმი, გორიცხილი გუდარი, დესხინი 20</p></div>
+              </li>
+              <li class="flex items-start gap-4">
+                <span class="w-10 h-10 rounded-full bg-warm flex items-center justify-center text-gold shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></span>
+                <div><p class="text-xs text-graphite/50 uppercase tracking-wide mb-0.5">ტელეფონი</p><p class="font-medium">+995 555 123 456</p></div>
+              </li>
+              <li class="flex items-start gap-4">
+                <span class="w-10 h-10 rounded-full bg-warm flex items-center justify-center text-gold shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span>
+                <div><p class="text-xs text-graphite/50 uppercase tracking-wide mb-0.5">ელ-ფოსტა</p><p class="font-medium">contact@batumihostel.com</p></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+  
+    <footer class="bg-graphite text-white/80 py-14">
+      <div class="max-w-content mx-auto px-5 lg:px-10">
+        <div class="grid md:grid-cols-3 gap-10 mb-10">
+          <div>
+            <p class="font-display text-xl text-white font-semibold mb-3">Batumi Azure Hotel</p>
+            <p class="text-sm leading-relaxed text-white/60">ბუტიკ სასტუმრო შავ ზღვაზე — კომფორტი და ქართული სტუმართმოყვარეობა.</p>
+          </div>
+          <div>
+            <p class="text-white font-semibold mb-3 text-sm uppercase tracking-wide">ნავიგაცია</p>
+            <ul class="space-y-2 text-sm">
+              <li><a href="#rooms" class="hover:text-gold transition-colors">ნომრები</a></li>
+              <li><a href="#gallery" class="hover:text-gold transition-colors">გალერეა</a></li>
+              <li><a href="#services" class="hover:text-gold transition-colors">სერვისები</a></li>
+              <li><a href="#contact" class="hover:text-gold transition-colors">კონტაქტი</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-white font-semibold mb-3 text-sm uppercase tracking-wide">კონტაქტი</p>
+            <p class="text-sm">contact@batumihostel.com</p>
+            <p class="text-sm mt-1">+995 555 123 456</p>
+          </div>
+        </div>
+        <div class="border-t border-white/10 pt-8 text-center text-xs text-white/45">
+          &copy; 2026 Batumi Azure Hotel. ყველა უფლება დაცულია.
+        </div>
+      </div>
+    </footer>
+    
+  
+    <div id="booking-modal" class="modal fixed inset-0 z-[100] items-center justify-center p-4 bg-graphite/60 backdrop-blur-sm">
+      <div class="booking-modal-panel bg-white rounded-2xl shadow-2xl w-full max-w-lg">
+        <div class="flex items-center justify-between p-5 border-b border-sand/30 shrink-0">
+          <div>
+            <h3 class="font-display text-xl font-semibold text-graphite">ნომრების დაჯავშნა</h3>
+            <p id="modal-room-name" class="text-sm text-graphite/55 mt-0.5">აირჩიეთ ნომერი</p>
+          </div>
+          <button type="button" class="modal-close p-2 hover:bg-warm rounded-full transition-colors" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="booking-modal-body p-5">
+          
+    <p class="text-sm font-semibold text-graphite mb-2">ივლისი 2026</p>
+    <div class="grid grid-cols-7 gap-0.5 mb-1"><div class="text-center text-xs font-semibold text-graphite/45 py-1">ორშ</div><div class="text-center text-xs font-semibold text-graphite/45 py-1">სამ</div><div class="text-center text-xs font-semibold text-graphite/45 py-1">ოთხ</div><div class="text-center text-xs font-semibold text-graphite/45 py-1">ხუთ</div><div class="text-center text-xs font-semibold text-graphite/45 py-1">პარ</div><div class="text-center text-xs font-semibold text-graphite/45 py-1">შაბ</div><div class="text-center text-xs font-semibold text-graphite/45 py-1">კვი</div></div>
+    <div id="calendar-grid" class="grid grid-cols-7 gap-0.5 mb-4"><div class="cal-day"></div><div class="cal-day"></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-01"><span>1</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-02"><span>2</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-03"><span>3</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-04"><span>4</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-05"><span>5</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-06"><span>6</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-07"><span>7</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-08"><span>8</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-09"><span>9</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-10"><span>10</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-11"><span>11</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-12"><span>12</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-13"><span>13</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-14"><span>14</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-15"><span>15</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-16"><span>16</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-17"><span>17</span></div>
+            <div class="cal-day past rounded-md flex items-center justify-center border"
+                 data-date="2026-07-18"><span>18</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-19" data-free="1"><span class="font-medium text-graphite">19</span></div>
+            <div class="cal-day reserved bg-red-50 text-red-300 rounded-md flex flex-col items-center justify-center border border-red-100"
+                 data-date="2026-07-20"><span class="font-semibold">20</span></div>
+            <div class="cal-day reserved bg-red-50 text-red-300 rounded-md flex flex-col items-center justify-center border border-red-100"
+                 data-date="2026-07-21"><span class="font-semibold">21</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-22" data-free="1"><span class="font-medium text-graphite">22</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-23" data-free="1"><span class="font-medium text-graphite">23</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-24" data-free="1"><span class="font-medium text-graphite">24</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-25" data-free="1"><span class="font-medium text-graphite">25</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-26" data-free="1"><span class="font-medium text-graphite">26</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-27" data-free="1"><span class="font-medium text-graphite">27</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-28" data-free="1"><span class="font-medium text-graphite">28</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-29" data-free="1"><span class="font-medium text-graphite">29</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-30" data-free="1"><span class="font-medium text-graphite">30</span></div>
+            <div class="cal-day selectable hover:bg-warm rounded-md flex items-center justify-center border border-sand/30 transition-colors"
+                 data-date="2026-07-31" data-free="1"><span class="font-medium text-graphite">31</span></div></div>
+    
+          <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
+            <div class="bg-warm rounded-xl p-3">
+              <p class="text-[10px] uppercase text-graphite/45 mb-0.5">შესვლის თარიღი</p>
+              <p id="selected-check-in" class="font-semibold text-graphite">—</p>
+            </div>
+            <div class="bg-warm rounded-xl p-3">
+              <p class="text-[10px] uppercase text-graphite/45 mb-0.5">გასვლის თარიღი</p>
+              <p id="selected-check-out" class="font-semibold text-graphite">—</p>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="text-xs text-graphite/60 uppercase tracking-wide mb-1 block">სტუმრების რაოდენობა</label>
+            <select id="modal-guests" class="w-full border border-sand/40 rounded-xl px-4 py-3 text-base text-graphite bg-white">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+        </div>
+        <div class="booking-modal-footer p-5">
+          <div id="booking-summary" class="bg-cream border border-sand/30 rounded-xl p-4 mb-4 text-sm space-y-1.5">
+            <p><span class="text-graphite/55">ნომერი:</span> <span id="summary-room" class="font-medium">—</span></p>
+            <p><span class="text-graphite/55">პერიოდი:</span> <span id="summary-dates" class="font-medium">—</span></p>
+            <p><span class="text-graphite/55">სტუმრები:</span> <span id="summary-guests" class="font-medium">2</span></p>
+            <p class="font-semibold text-gold pt-1 border-t border-sand/20 mt-2"><span id="summary-total">—</span></p>
+          </div>
+          <button type="button" id="book-btn"
+            class="w-full bg-gold hover:bg-[#b8934f] text-white font-semibold py-3.5 rounded-xl transition-colors">
+            დაჯავშნა
+          </button>
+          <p id="booking-msg" class="mt-3 text-sm hidden"></p>
+        </div>
+      </div>
+    </div>
+    <script>
+    (function() {
+      const reserved = new Set(["2026-07-20", "2026-07-21"]);
+      const ROOM_PRICES = {"standard-room": 150, "deluxe-room": 200, "presidential-suite": 520};
+      const TODAY = '2026-07-19';
+      let checkIn = null, checkOut = null, selectedRoom = null;
+
+      window.hotelBooking = {
+        get checkIn() { return checkIn; },
+        get checkOut() { return checkOut; },
+        get room() { return selectedRoom; },
+        get guests() { return parseInt(document.getElementById('modal-guests')?.value || '2', 10); },
+        get pricePerNight() { return selectedRoom?.price || 0; },
+        get nights() {
+          if (!checkIn || !checkOut) return 0;
+          const a = new Date(checkIn + 'T12:00:00');
+          const b = new Date(checkOut + 'T12:00:00');
+          return Math.max(1, Math.round((b - a) / 86400000));
+        },
+        get total() { return this.nights * this.pricePerNight; },
+      };
+
+      function fmt(iso) {
+        if (!iso) return '—';
+        const [y,m,d] = iso.split('-');
+        return d + '.' + m + '.' + y;
+      }
+      function nextDay(iso) {
+        const dt = new Date(iso + 'T12:00:00');
+        dt.setDate(dt.getDate() + 1);
+        return dt.toISOString().slice(0,10);
+      }
+      function syncHeroBar() {
+        const ci = document.getElementById('hero-checkin-label');
+        const co = document.getElementById('hero-checkout-label');
+        const hg = document.getElementById('hero-guests');
+        const mg = document.getElementById('modal-guests');
+        if (ci) ci.textContent = checkIn ? fmt(checkIn) : 'აირჩიეთ თარიღი';
+        if (co) co.textContent = checkOut ? fmt(checkOut) : 'აირჩიეთ თარიღი';
+        if (hg && mg) hg.value = mg.value;
+      }
+      function updateSummary() {
+        const guests = window.hotelBooking.guests;
+        document.getElementById('summary-guests').textContent = guests;
+        document.getElementById('summary-room').textContent = selectedRoom?.name || '—';
+        let dates = '—';
+        if (checkIn && checkOut) dates = fmt(checkIn) + ' — ' + fmt(checkOut);
+        else if (checkIn) dates = fmt(checkIn) + ' — ...';
+        document.getElementById('summary-dates').textContent = dates;
+        const total = window.hotelBooking.total;
+        document.getElementById('summary-total').textContent = total > 0
+          ? total.toFixed(2) + ' ₾ (' + window.hotelBooking.nights + ' ღამე)'
+          : '—';
+        if (typeof window.updatePaymentInvoice === 'function') window.updatePaymentInvoice();
+        syncHeroBar();
+      }
+      function clearRangeClasses() {
+        document.querySelectorAll('.cal-day.selectable').forEach(el => {
+          el.classList.remove('in-range', 'check-in', 'check-out');
+        });
+      }
+      function paintRange() {
+        clearRangeClasses();
+        document.getElementById('selected-check-in').textContent = checkIn ? fmt(checkIn) : '—';
+        document.getElementById('selected-check-out').textContent = checkOut ? fmt(checkOut) : '—';
+        if (!checkIn) { updateSummary(); return; }
+        document.querySelectorAll('.cal-day.selectable').forEach(el => {
+          const d = el.dataset.date;
+          if (!d) return;
+          if (d === checkIn) el.classList.add('check-in');
+          if (checkOut && d === checkOut) el.classList.add('check-out');
+          if (checkOut && d > checkIn && d < checkOut) el.classList.add('in-range');
+        });
+        updateSummary();
+      }
+
+      window.openBookingModal = function(roomId, roomName, roomPrice) {
+        if (roomId) {
+          const price = parseInt(roomPrice || ROOM_PRICES[roomId] || '180', 10);
+          selectedRoom = { id: roomId, name: roomName, price: price };
+          document.getElementById('modal-room-name').textContent = roomName;
+        } else if (!selectedRoom) {
+          document.getElementById('modal-room-name').textContent = 'აირჩიეთ ნომერი';
+        }
+        document.getElementById('booking-modal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        updateSummary();
+      };
+      window.closeBookingModal = function() {
+        document.getElementById('booking-modal').classList.remove('open');
+        document.body.style.overflow = '';
+      };
+
+      document.querySelectorAll('.cal-day.selectable').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const d = cell.dataset.date;
+          if (!d || d < TODAY || reserved.has(d)) return;
+          if (!checkIn || (checkIn && checkOut)) { checkIn = d; checkOut = null; }
+          else if (d <= checkIn) { checkIn = d; checkOut = null; }
+          else {
+            let blocked = false;
+            for (let cur = checkIn; cur < d; cur = nextDay(cur)) {
+              if (reserved.has(cur)) { blocked = true; break; }
+            }
+            checkOut = blocked ? null : d;
+            if (blocked) checkIn = d;
+          }
+          paintRange();
+        });
+      });
+
+      document.getElementById('modal-guests').addEventListener('change', updateSummary);
+      const heroGuests = document.getElementById('hero-guests');
+      if (heroGuests) {
+        heroGuests.addEventListener('change', () => {
+          document.getElementById('modal-guests').value = heroGuests.value;
+          updateSummary();
+        });
+      }
+
+      document.getElementById('book-btn').addEventListener('click', () => {
+        const msg = document.getElementById('booking-msg');
+        if (!selectedRoom) {
+          msg.textContent = 'გთხოვთ, აირჩიოთ ნომერი.';
+          msg.className = 'mt-3 text-sm text-red-600';
+          msg.classList.remove('hidden');
+          return;
+        }
+        if (!checkIn || !checkOut) {
+          msg.textContent = 'გთხოვთ, აირჩიოთ შესვლის და გასვლის თარიღები.';
+          msg.className = 'mt-3 text-sm text-red-600';
+          msg.classList.remove('hidden');
+          return;
+        }
+        if (checkOut <= checkIn) {
+          msg.textContent = 'გასვლის თარიღი უნდა იყოს შესვლის თარიღის შემდეგ.';
+          msg.className = 'mt-3 text-sm text-red-600';
+          msg.classList.remove('hidden');
+          return;
+        }
+        msg.textContent = 'დაჯავშნა მიღებულია: ' + fmt(checkIn) + ' — ' + fmt(checkOut);
+        msg.className = 'mt-3 text-sm text-green-700';
+        msg.classList.remove('hidden');
+        window.closeBookingModal();
+        if (typeof window.openPaymentModal === 'function') window.openPaymentModal();
+      });
+    })();
+    </script>
+    
+  
+    <div id="payment-modal" class="modal fixed inset-0 z-[110] items-center justify-center p-4 bg-graphite/60 backdrop-blur-sm">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between p-5 border-b border-sand/30">
+          <div>
+            <h3 class="font-display text-xl font-semibold text-graphite">გადახდა</h3>
+            <p class="text-sm text-graphite/55">აირჩიეთ გადახდის მეთოდი — ყველა თანხა ლარებში (₾)</p>
+          </div>
+          <button type="button" class="modal-close p-2 hover:bg-warm rounded-full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="p-5">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5 text-sm text-amber-950 leading-relaxed">
+            <strong>დემო რეჟიმი:</strong> რეალური ჩამოჭერა არ ხდება. ბარათის მონაცემები არ იკრიბება და არ ინახება.
+            რეალური გადახდისას გამოიყენება TBC/BOG hosted checkout — მონაცემები შეიყვანება ბანკის დაცულ გვერდზე.
+          </div>
+          <div class="flex gap-2 mb-5">
+            <button type="button" id="tab-card" class="tab-btn active flex-1 flex items-center justify-center gap-2 border-2 border-sand/40 rounded-xl py-3 text-sm font-semibold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>ბანკის ბარათი (TBC/BOG)</span>
+            </button>
+            <button type="button" id="tab-bank" class="tab-btn flex-1 flex items-center justify-center gap-2 border-2 border-sand/40 rounded-xl py-3 text-sm font-semibold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6"><path d="M3 21h18M4 21V10M8 21V10M12 21V10M16 21V10M20 21V10M2 10l10-6 10 6"/></svg><span>საბანკო გადარიცხვა</span>
+            </button>
+          </div>
+          <div id="panel-card" class="payment-panel active space-y-3">
+            <p class="text-sm text-graphite/65">გადახდა Visa/Mastercard ბარათით — TBC ან Bank of Georgia</p>
+            <p class="text-sm text-graphite/55 bg-warm rounded-xl p-3">
+              Visa/Mastercard გადახდა მოხდება TBC ან BOG hosted checkout გვერდზე — ბარათის ნომერი, ვადა და CVC აქ არ შეიყვანება.
+            </p>
+            <button type="button" id="pay-card-btn" disabled class="btn-disabled w-full bg-graphite text-white font-semibold py-3 rounded-xl">
+              დემო — გადახდა გამორთულია
+            </button>
+          </div>
+          <div id="panel-bank" class="payment-panel space-y-3">
+            <p class="text-sm text-graphite/65">გადარიცხეთ თანხა ინვოისის მიხედვით — დადასტურება 1–2 საათში</p>
+            <ol class="space-y-1 mb-3"><li class="flex gap-2 text-sm"><span class="text-gold font-bold">1.</span><span>აირჩიეთ ნომერი და თარიღები</span></li><li class="flex gap-2 text-sm"><span class="text-gold font-bold">2.</span><span>გადარიცხეთ თანხა მითითებულ რეკვიზიტებზე</span></li><li class="flex gap-2 text-sm"><span class="text-gold font-bold">3.</span><span>დაელოდეთ გადახდის დადასტურებას</span></li></ol>
+            <div id="invoice-print" class="bg-warm rounded-xl p-4 text-sm border border-sand/30">
+              <p class="font-display font-semibold text-lg mb-2">ინვოისი</p>
+              <p id="invoice-dates" class="text-graphite/65 mb-2">—</p>
+              <p id="invoice-room" class="text-graphite/65 mb-2">—</p>
+              <p id="invoice-total" class="text-2xl font-bold text-gold mb-2">—</p>
+              <p id="invoice-iban" class="text-graphite/55">საბანკო რეკვიზიტები არ არის მითითებული</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="print-invoice-btn" disabled class="btn-disabled flex-1 border-2 border-graphite text-graphite font-semibold py-2.5 rounded-xl text-sm">ბეჭდვა</button>
+              <button type="button" id="confirm-bank-btn" disabled class="btn-disabled flex-1 bg-gold text-white font-semibold py-2.5 rounded-xl text-sm">დემო — გადახდა გამორთულია</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+    (function() {
+      function fmt(iso) {
+        if (!iso) return '—';
+        const [y,m,d] = iso.split('-');
+        return d + '.' + m + '.' + y;
+      }
+      window.updatePaymentInvoice = function() {
+        const b = window.hotelBooking;
+        const datesEl = document.getElementById('invoice-dates');
+        const roomEl = document.getElementById('invoice-room');
+        const totalEl = document.getElementById('invoice-total');
+        if (!b || !datesEl) return;
+        if (b.checkIn && b.checkOut) {
+          datesEl.textContent = fmt(b.checkIn) + ' — ' + fmt(b.checkOut);
+        } else {
+          datesEl.textContent = '—';
+        }
+        roomEl.textContent = b.room?.name || '—';
+        totalEl.textContent = b.total > 0 ? b.total.toFixed(2) + ' ₾' : '—';
+      };
+      window.openPaymentModal = function() {
+        if (typeof window.updatePaymentInvoice === 'function') window.updatePaymentInvoice();
+        document.getElementById('payment-modal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      };
+      window.closePaymentModal = function() {
+        document.getElementById('payment-modal').classList.remove('open');
+        document.body.style.overflow = '';
+      };
+      const tabCard = document.getElementById('tab-card');
+      const tabBank = document.getElementById('tab-bank');
+      const panelCard = document.getElementById('panel-card');
+      const panelBank = document.getElementById('panel-bank');
+      tabCard.addEventListener('click', () => {
+        tabCard.classList.add('active'); tabBank.classList.remove('active');
+        panelCard.classList.add('active'); panelBank.classList.remove('active');
+      });
+      tabBank.addEventListener('click', () => {
+        tabBank.classList.add('active'); tabCard.classList.remove('active');
+        panelBank.classList.add('active'); panelCard.classList.remove('active');
+      });
+    })();
+    </script>
+    
+  
+    <script>
+    (function() {
+      const nav = document.getElementById('site-nav');
+      window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 40);
+      });
+
+      window.reflowGallery = function() {
+        const grid = document.getElementById('gallery-grid');
+        if (!grid) return;
+        const tiles = [...grid.querySelectorAll('.gallery-tile')];
+        tiles.forEach(t => t.classList.remove('md:col-span-2', 'md:row-span-2'));
+        if (tiles.length > 0) tiles[0].classList.add('md:col-span-2', 'md:row-span-2');
+        if (tiles.length === 0) {
+          const section = document.getElementById('gallery');
+          if (section) section.style.display = 'none';
+        }
+      };
+
+      document.querySelectorAll('.modal-close').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (typeof window.closeBookingModal === 'function') window.closeBookingModal();
+          if (typeof window.closePaymentModal === 'function') window.closePaymentModal();
+        });
+      });
+
+      document.querySelectorAll('.room-book-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (typeof window.openBookingModal === 'function') {
+            window.openBookingModal(btn.dataset.roomId, btn.dataset.roomName, btn.dataset.roomPrice);
+          }
+        });
+      });
+
+      document.getElementById('nav-book-btn').addEventListener('click', () => { document.getElementById('rooms').scrollIntoView({behavior:'smooth'}); });
+      document.getElementById('hero-search-btn').addEventListener('click', () => { if (typeof window.openBookingModal === 'function') window.openBookingModal(null, null, null); });
+      document.getElementById('hero-checkin').addEventListener('click', () => { if (typeof window.openBookingModal === 'function') window.openBookingModal(null, null, null); });
+      document.getElementById('hero-checkout').addEventListener('click', () => { if (typeof window.openBookingModal === 'function') window.openBookingModal(null, null, null); });
+    })();
+    </script>
+    
+</body>
+</html>
